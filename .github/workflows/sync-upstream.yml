@@ -1,0 +1,29 @@
+name: Sync Upstream Master
+
+on:
+  schedule:
+  #每月一次更新
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync with upstream master
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/qist/tvbox.git
+          git fetch upstream master
+          git checkout master
+          git merge --ff-only upstream/master || git reset --hard upstream/master
+          git push origin master --force-with-lease
